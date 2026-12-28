@@ -156,13 +156,18 @@ func TestHighConcurrency(t *testing.T) {
 	if err := readCloser.Close(); err != nil {
 		t.Errorf("expect no error on close, got %v", err)
 	}
+	currentLimit := func() uint32 {
+		d.ConcurrencyLimit.mu.Lock()
+		defer d.ConcurrencyLimit.mu.Unlock()
+		return d.ConcurrencyLimit.Limit
+	}
 	for range 100 {
 		time.Sleep(10 * time.Millisecond)
-		if d.ConcurrencyLimit.Limit == concurrencyLimit {
+		if currentLimit() == concurrencyLimit {
 			return
 		}
 	}
-	t.Errorf("expect concurrency limit to be %v, got %v", concurrencyLimit, d.ConcurrencyLimit.Limit)
+	t.Errorf("expect concurrency limit to be %v, got %v", concurrencyLimit, currentLimit())
 }
 
 func init() {
